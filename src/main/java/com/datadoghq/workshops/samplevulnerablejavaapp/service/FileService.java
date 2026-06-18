@@ -5,16 +5,22 @@ import com.datadoghq.workshops.samplevulnerablejavaapp.exception.FileReadExcepti
 import org.springframework.stereotype.Service;
 
 import java.io.*;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 @Service
 public class FileService {
     final static String ALLOWED_PREFIX = "/tmp/files/";
+    private static final Path ALLOWED_DIR = Paths.get(ALLOWED_PREFIX).normalize().toAbsolutePath();
 
     public String readFile(String path) throws FileForbiddenFileException, FileReadException {
-        if(!path.startsWith(ALLOWED_PREFIX)) {
+        Path requestedPath = Paths.get(path).normalize().toAbsolutePath();
+
+        if (!requestedPath.startsWith(ALLOWED_DIR)) {
             throw new FileForbiddenFileException("You are not allowed to read " + path);
         }
-        try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+
+        try (BufferedReader br = new BufferedReader(new FileReader(requestedPath.toFile()))) {
             StringBuilder sb = new StringBuilder();
             String line = br.readLine();
 
